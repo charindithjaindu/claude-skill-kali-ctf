@@ -1,0 +1,22 @@
+services:
+  kali:
+    build:
+      context: .
+      network: host          # Use host network during BUILD for better connectivity on Mac
+    container_name: kali-ctf
+    hostname: kali-ctf
+    stdin_open: true
+    tty: true
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+      - 8.8.4.4
+    volumes:
+      - ./challenges:/ctf/challenges   # Share challenge files with host
+      - ./tools:/ctf/tools             # Shared tools/scripts
+    cap_add:
+      - NET_ADMIN
+      - SYS_PTRACE                     # Needed for GDB / pwntools
+    security_opt:
+      - seccomp:unconfined             # Needed for some pwn/RE tasks
+    restart: unless-stopped

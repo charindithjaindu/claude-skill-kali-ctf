@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# kali - Run a command inside the kali-ctf container (or open a shell)
+# Usage:
+#   ./kali                    → interactive bash shell
+#   ./kali nmap -sV 10.0.0.1  → run a single command
+#   ./kali "python3 solve.py"  → run a quoted command
+
+CONTAINER="kali-ctf"
+
+# Ensure container is running
+if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER}$"; then
+  echo "[*] Container not running. Starting..."
+  docker start "$CONTAINER" 2>/dev/null || (cd "$(dirname "$0")" && docker compose up -d)
+  sleep 2
+fi
+
+if [ $# -eq 0 ]; then
+  docker exec -it "$CONTAINER" /bin/bash
+else
+  docker exec -it "$CONTAINER" /bin/bash -c "$*"
+fi
